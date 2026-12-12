@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartSwap | Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    input[type=range] { accent-color: #0284c7; }
+  </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 min-h-screen antialiased flex flex-col justify-between text-xs">
+
+  <header class="bg-[#0f172a] text-white border-b border-slate-800 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+      <a href="/dashboard" class="flex items-center space-x-2">
+        <div class="w-8 h-8 rounded-lg bg-sky-500 flex items-center justify-center font-bold text-sm">⇄</div>
+        <span class="font-extrabold text-base">smart<span class="text-sky-400">swap</span></span>
+      </a>
+      <div class="flex items-center space-x-3">
+        <button id="explainBtn" type="button" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-mono text-[11px]">
+          <span id="explainDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+          <span>Engine weights: <b id="explainStatus">OFF</b></span>
+        </button>
+        <span id="userLabel" class="hidden md:inline text-slate-400 text-[11px]"></span>
+        <button id="logoutBtn" type="button" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 font-semibold">Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="bg-white border-b border-slate-200 py-6 px-4">
+    <div class="max-w-6xl mx-auto px-2 sm:px-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="flex items-center space-x-4">
+        <div id="toolAvatar" class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-sky-600 to-indigo-600 flex items-center justify-center text-white text-2xl font-bold">?</div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <h1 id="heroToolName" class="text-xl font-black text-slate-900">Loading…</h1>
+            <span id="heroCategory" class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-semibold uppercase"></span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">Find free, open-source or cost-optimized alternatives</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 px-3">
+          <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Current run-rate</span>
+          <span class="font-mono font-bold text-amber-600 text-sm"><span id="heroRunRate">–</span><span class="text-[10px] text-slate-400 font-normal">/mo</span></span>
+        </div>
+        <div class="min-w-[190px]">
+          <label for="currentTool" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Swap target</label>
+          <select id="currentTool" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold focus:ring-2 focus:ring-sky-500 focus:outline-none"></select>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="bg-white border-b border-slate-200 sticky top-14 z-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3 overflow-x-auto">
+      <div class="relative flex-grow max-w-md min-w-[220px]">
+        <label for="naturalQuery" class="sr-only">Describe what you need</label>
+        <input id="naturalQuery" type="text" maxlength="300" placeholder="Describe what you need (e.g. free, self-hosted, lightweight)…"
+               class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs focus:bg-white focus:border-sky-500 focus:outline-none" />
+      </div>
+      <div class="flex items-center space-x-3 shrink-0">
+        <label class="flex items-center space-x-2 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
+          <span class="text-[10px] font-bold text-slate-500 uppercase">Seats:</span>
+          <span id="teamSizeVal" class="font-mono font-bold text-sky-700 w-6">10</span>
+          <input id="teamSize" type="range" min="1" max="200" value="10" class="w-20 cursor-pointer" aria-label="Number of seats">
+        </label>
+        <label class="flex items-center space-x-2 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
+          <span class="text-[10px] font-bold text-slate-500 uppercase">Max:</span>
+          <span id="budgetVal" class="font-mono font-bold text-amber-700 w-16">$100/mo</span>
+          <input id="maxBudget" type="range" min="0" max="1000" value="100" step="10" class="w-20 cursor-pointer" aria-label="Maximum monthly budget">
+        </label>
+        <label class="flex items-center space-x-1.5 cursor-pointer select-none">
+          <input id="onlyCheaper" type="checkbox" class="accent-sky-600"> <span class="text-slate-600">Only same price or cheaper</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 w-full flex-grow">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <aside class="lg:col-span-3 bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+        <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+          <span class="font-bold text-[11px] uppercase tracking-wider text-slate-700">Must-have features</span>
+          <button id="clearBtn" type="button" class="text-[10px] text-sky-600 hover:underline font-semibold">Clear</button>
+        </div>
+        <div id="featuresList" class="space-y-1 max-h-[500px] overflow-y-auto pr-1"></div>
+      </aside>
+
+      <section class="lg:col-span-9 space-y-4" aria-live="polite">
+        <div class="flex items-center justify-between px-1">
+          <span id="resultCountLabel" class="font-bold text-xs text-slate-600"></span>
+          <span class="text-[11px] text-slate-400 font-mono">Ranked by hybrid fit score</span>
+        </div>
+        <div id="resultsContainer" class="space-y-4"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="diffModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="diffTitle">
+    <div class="bg-white rounded-2xl max-w-2xl w-full border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <h2 id="diffTitle" class="font-bold text-sm text-slate-900"></h2>
+        <button id="modalClose" type="button" aria-label="Close" class="w-7 h-7 rounded-full bg-slate-200 hover:bg-slate-300 font-bold">&times;</button>
+      </div>
+      <div id="diffContent" class="p-5 overflow-y-auto flex-grow"></div>
+    </div>
+  </div>
+
+  <footer class="py-4 text-center text-slate-400 text-[11px] border-t border-slate-200 bg-white">SmartSwap • SaaS Recommender &amp; Decision Engine</footer>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const money = n => (n < 0 ? "-" : "") + "$" + Math.abs(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+
+  let tools = [], recs = [], currentName = "", showMath = false, reqId = 0;
+
+  async function api(path, opts = {}) {
+    const res = await fetch(path, { credentials: "same-origin", headers: { "Content-Type": "application/json" }, ...opts });
+    if (res.status === 401) { window.location.href = "/"; throw new Error("Session expired"); }
+    let data = null;
+    try { data = await res.json(); } catch (_) {}
+    if (!res.ok) {
+      let msg = `Request failed (${res.status})`;
+      if (data && typeof data.detail === "string") msg = data.detail;
+      else if (data && Array.isArray(data.detail)) msg = data.detail.map(d => d.msg).join("; ");
+      throw new Error(msg);
+    }
+    return data;
+  }
+
+  function showStatus(html, tone = "amber") {
+    const colors = { amber: "bg-amber-50 border-amber-200 text-amber-900", rose: "bg-rose-50 border-rose-200 text-rose-900", slate: "bg-white border-slate-200 text-slate-400" };
+    $("resultsContainer").innerHTML = `<div class="border rounded-xl p-5 ${colors[tone]}">${html}</div>`;
+  }
+
+  async function loadFeatures() {
+    const cat = tools.find(t => t.tool_name === $("currentTool").value)?.category || "";
+    const data = await api(`/api/features?category=${encodeURIComponent(cat)}`);
+    const box = $("featuresList");
+    box.innerHTML = "";
+    data.features.forEach(f => {
+      const label = document.createElement("label");
+      label.className = "flex items-center space-x-2 text-[11px] text-slate-700 cursor-pointer select-none py-1 hover:bg-slate-50 px-1.5 rounded";
+      const cb = document.createElement("input");
+      cb.type = "checkbox"; cb.value = f.id; cb.className = "feature-checkbox accent-sky-600";
+      cb.addEventListener("change", fetchNow);
+      const span = document.createElement("span");
+      span.textContent = f.label;
+      label.append(cb, span);
+      box.appendChild(label);
+    });
+  }
+
+  async function fetchRecommendations() {
+    const id = ++reqId;
+    $("resultsContainer").style.opacity = "0.5";
+    const payload = {
+      current_tool: $("currentTool").value,
+      team_size: parseInt($("teamSize").value, 10),
+      max_budget_monthly: parseFloat($("maxBudget").value),
+      must_have_features: [...document.querySelectorAll(".feature-checkbox:checked")].map(c => c.value),
+      natural_query: $("naturalQuery").value,
+      only_cheaper: $("onlyCheaper").checked,
+    };
+    try {
+      const data = await api("/api/recommend", { method: "POST", body: JSON.stringify(payload) });
+      if (id !== reqId) return;               // a newer request superseded this one
+      currentName = data.current_tool;
+      $("heroToolName").textContent = data.current_tool;
+      $("toolAvatar").textContent = data.current_tool.charAt(0);
+      $("heroCategory").textContent = data.current_category;
+      $("heroRunRate").textContent = money(data.current_monthly_cost);
+      recs = data.recommendations;
+      if (!recs.length) {
+        $("resultCountLabel").textContent = "No alternatives found";
+        return showStatus(`<span class="font-bold block mb-1">No direct candidates</span>${esc(data.message)} ${esc(data.suggestion)}`);
+      }
+      $("resultCountLabel").textContent = `Found ${recs.length} alternatives to ${data.current_tool}`;
+      renderCards();
+    } catch (err) {
+      if (id !== reqId) return;
+      showStatus(`<span class="font-bold block mb-1">Something went wrong</span>${esc(err.message)}`, "rose");
+    } finally {
+      if (id === reqId) $("resultsContainer").style.opacity = "1";
+    }
+  }
+  const fetchNow = fetchRecommendations;
+  const fetchDebounced = debounce(fetchRecommendations, 300);
+
+  function savingsPill(a) {
+    if (a.annual_savings > 0) return `<div class="bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded text-emerald-800">Saves <b>${money(a.annual_savings)}/yr</b></div>`;
+    if (a.annual_savings < 0) return `<div class="bg-rose-50 border border-rose-200 px-2 py-0.5 rounded text-rose-800">Costs <b>${money(-a.annual_savings)}/yr more</b></div>`;
+    return `<div class="bg-slate-50 border border-slate-200 px-2 py-0.5 rounded text-slate-600">Same cost</div>`;
+  }
+
+  function renderCards() {
+    const frictionStyle = { emerald: "bg-sky-50 text-sky-700 border-sky-200", amber: "bg-amber-50 text-amber-700 border-amber-200", slate: "bg-slate-50 text-slate-600 border-slate-200" };
+    $("resultsContainer").innerHTML = recs.map((a, i) => `
+      <div class="bg-white rounded-xl border border-slate-200 hover:shadow-md transition overflow-hidden">
+        <div class="p-5 flex items-start gap-4">
+          <div class="shrink-0 flex flex-col items-center justify-center w-14 bg-slate-50 border border-slate-200 rounded-xl py-2 px-1 text-center">
+            <span class="text-[9px] font-bold text-slate-400 uppercase">Match</span>
+            <span class="font-black text-sm text-sky-600">${esc(a.match_score)}%</span>
+            <span class="text-[9px] text-slate-400 mt-0.5">#${i + 1}</span>
+          </div>
+          <div class="flex-grow space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-base font-extrabold text-slate-900">${esc(a.tool_name)}</h3>
+                <span class="font-mono text-[9px] font-semibold px-2 py-0.5 rounded-full uppercase border ${a.license_type === "Open Source" ? "border-emerald-300 text-emerald-800 bg-emerald-50" : "border-slate-300 text-slate-700 bg-slate-100"}">${esc(a.license_type)}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded font-medium border ${frictionStyle[a.migration_friction.badge_color] || frictionStyle.slate}">${esc(a.migration_friction.level)}</span>
+              </div>
+              <button type="button" data-idx="${i}" class="compare-btn px-3 py-1.5 rounded-lg border border-slate-200 hover:border-sky-500 bg-slate-50 hover:bg-sky-50 font-semibold">Compare vs ${esc(currentName)} &rarr;</button>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">${esc(a.description)}</p>
+            <div class="flex flex-wrap items-center gap-3 pt-1 text-[11px] font-mono">
+              <div class="bg-slate-50 border border-slate-200 px-2 py-0.5 rounded"><span class="text-slate-400">Spend:</span> <b>${money(a.monthly_cost)}/mo</b></div>
+              ${savingsPill(a)}
+            </div>
+            ${a.pricing_note ? `<p class="text-[10px] text-amber-700">⚠ ${esc(a.pricing_note)}</p>` : ""}
+            <div class="pt-2 flex flex-wrap items-center gap-1.5">
+              <span class="text-[10px] font-bold text-slate-400 uppercase mr-1">Retained:</span>
+              ${a.features_retained.slice(0, 6).map(f => `<span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-[11px] font-medium">✓ ${esc(f)}</span>`).join("")}
+              ${a.trade_offs_lost.length ? `<span class="text-[10px] font-bold text-rose-400 uppercase mx-1">Missing:</span>
+                ${a.trade_offs_lost.slice(0, 3).map(f => `<span class="bg-rose-50 text-rose-700 border border-rose-100 px-2 py-0.5 rounded text-[11px] font-medium">✕ ${esc(f)}</span>`).join("")}` : ""}
+            </div>
+          </div>
+        </div>
+        ${showMath ? `<div class="px-5 py-2.5 bg-slate-900 text-slate-300 font-mono text-[10px] flex items-center justify-between flex-wrap gap-2">
+          <span class="text-sky-400 font-bold uppercase">Engine weights</span>
+          <span>Features: <b class="text-white">${esc(a.breakdown.feature_score)}%</b> (${a.breakdown.weights.features}%)</span>
+          <span>Semantic: <b class="text-white">${a.breakdown.semantic_score === null ? "n/a" : esc(a.breakdown.semantic_score) + "%"}</b> (${a.breakdown.weights.semantic}%)</span>
+          <span>Cost: <b class="text-white">${esc(a.breakdown.cost_score)}%</b> (${a.breakdown.weights.cost}%)</span>
+        </div>` : ""}
+      </div>`).join("");
+  }
+
+  function openDiff(i) {
+    const a = recs[i];
+    $("diffTitle").textContent = `${currentName} vs. ${a.tool_name}`;
+    const rows = Object.entries(a.full_parity).map(([k, v]) => {
+      const status = v.current && v.candidate ? ["Parity", "text-emerald-700 bg-emerald-50"]
+        : !v.current && v.candidate ? ["Upgrade +", "text-sky-700 bg-sky-50"]
+        : v.current && !v.candidate ? ["Missing -", "text-rose-700 bg-rose-50"] : ["Neither", "text-slate-400"];
+      const tick = on => on ? '<span class="text-emerald-600">✓</span>' : '<span class="text-slate-300">-</span>';
+      return `<tr><td class="py-2 font-medium">${esc(k)}</td><td class="py-2 text-center font-bold">${tick(v.current)}</td><td class="py-2 text-center font-bold">${tick(v.candidate)}</td><td class="py-2 text-right"><span class="${status[1]} px-1.5 py-0.5 rounded font-bold text-[10px]">${status[0]}</span></td></tr>`;
+    }).join("");
+    $("diffContent").innerHTML = `
+      <div class="mb-4 p-3 bg-sky-50 rounded-lg border border-sky-100">
+        <p class="font-bold text-sky-900 mb-0.5">Migration note${a.migration_friction.verified ? "" : " (estimate)"}:</p>
+        <p class="text-sky-800 text-[11px]">${esc(a.migration_friction.desc)}</p>
+      </div>
+      <table class="w-full text-left text-xs"><thead><tr class="border-b border-slate-200 font-mono text-[10px] text-slate-500 uppercase">
+        <th class="py-2">Capability</th><th class="py-2 text-center">${esc(currentName)}</th><th class="py-2 text-center text-sky-700">${esc(a.tool_name)}</th><th class="py-2 text-right">Status</th>
+      </tr></thead><tbody class="divide-y divide-slate-100">${rows}</tbody></table>`;
+    $("diffModal").classList.remove("hidden");
+    $("modalClose").focus();
+  }
+  const closeDiff = () => $("diffModal").classList.add("hidden");
+
+  async function init() {
+    try {
+      const [me, t] = await Promise.all([api("/api/auth/me"), api("/api/tools")]);
+      const u = me.user;
+      $("userLabel").textContent = u.company ? `${u.company} · ${u.email}` : u.email;
+      $("userLabel").classList.remove("hidden");
+      tools = t.tools;
+      $("currentTool").innerHTML = "";
+      tools.forEach(x => $("currentTool").add(new Option(`${x.tool_name} (${x.category})`, x.tool_name)));
+      await loadFeatures();
+      await fetchRecommendations();
+    } catch (err) {
+      if (err.message !== "Session expired") showStatus(`<span class="font-bold block mb-1">Could not load the app</span>${esc(err.message)}`, "rose");
+    }
+  }
+
+  $("currentTool").addEventListener("change", async () => { await loadFeatures(); fetchNow(); });
+  $("naturalQuery").addEventListener("input", fetchDebounced);
+  $("teamSize").addEventListener("input", e => { $("teamSizeVal").textContent = e.target.value; fetchDebounced(); });
+  $("maxBudget").addEventListener("input", e => { $("budgetVal").textContent = "$" + e.target.value + "/mo"; fetchDebounced(); });
+  $("onlyCheaper").addEventListener("change", fetchNow);
+  $("clearBtn").addEventListener("click", () => { document.querySelectorAll(".feature-checkbox").forEach(c => c.checked = false); fetchNow(); });
+  $("explainBtn").addEventListener("click", () => {
+    showMath = !showMath;
+    $("explainDot").className = "w-2 h-2 rounded-full " + (showMath ? "bg-emerald-400" : "bg-slate-500");
+    $("explainStatus").textContent = showMath ? "ACTIVE" : "OFF";
+    if (recs.length) renderCards();
+  });
+  $("resultsContainer").addEventListener("click", e => { const b = e.target.closest(".compare-btn"); if (b) openDiff(+b.dataset.idx); });
+  $("modalClose").addEventListener("click", closeDiff);
+  $("diffModal").addEventListener("click", e => { if (e.target === $("diffModal")) closeDiff(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeDiff(); });
+  $("logoutBtn").addEventListener("click", async () => { try { await api("/api/auth/logout", { method: "POST" }); } catch (_) {} window.location.href = "/"; });
+
+  window.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>

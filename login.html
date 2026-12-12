@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; }
   </style>
@@ -23,21 +23,77 @@
       </div>
       <div class="flex items-center space-x-2 text-[11px] text-slate-400 font-mono">
         <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
-        <span>Recommender Gateway</span>
+        <span>Workspace Gateway</span>
       </div>
     </div>
   </header>
 
-  <!-- AUTH CARD CONTAINER -->
-  <main class="flex-grow flex items-center justify-center px-4 py-12">
+  <!-- MAIN CONTAINER -->
+  <main class="flex-grow flex flex-col items-center justify-center px-4 py-10 space-y-5">
+
+    <!-- POST-LOGOUT FEEDBACK CARD (SHOWN ONLY WHEN ?feedback=1) -->
+    <div id="feedbackCard" class="hidden w-full max-w-md bg-white rounded-2xl border border-teal-200 shadow-lg p-6 space-y-4">
+      <div class="flex items-start justify-between">
+        <div>
+          <span class="inline-block text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-teal-50 text-teal-700 font-semibold mb-1">Signed Out</span>
+          <h3 class="text-sm font-bold text-slate-900">How was your SmartSwap session?</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Quick feedback helps us improve tool pricing & accuracy.</p>
+        </div>
+        <button type="button" onclick="dismissFeedback()" class="text-xs text-slate-400 hover:text-slate-600 cursor-pointer">Skip ✕</button>
+      </div>
+
+      <form id="postLogoutFeedbackForm" onsubmit="submitSessionFeedback(event)" class="space-y-3">
+        <!-- 1-5 RATING BUTTONS -->
+        <div>
+          <label class="block text-[10px] font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Experience Rating</label>
+          <div class="grid grid-cols-5 gap-2" id="ratingButtons">
+            <button type="button" onclick="setRating(1)" data-val="1" class="rating-btn py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:border-teal-500 cursor-pointer">1 ★</button>
+            <button type="button" onclick="setRating(2)" data-val="2" class="rating-btn py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:border-teal-500 cursor-pointer">2 ★</button>
+            <button type="button" onclick="setRating(3)" data-val="3" class="rating-btn py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:border-teal-500 cursor-pointer">3 ★</button>
+            <button type="button" onclick="setRating(4)" data-val="4" class="rating-btn py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:border-teal-500 cursor-pointer">4 ★</button>
+            <button type="button" onclick="setRating(5)" data-val="5" class="rating-btn py-1.5 rounded-lg border-2 border-teal-600 bg-teal-50 text-xs font-bold text-teal-800 cursor-pointer">5 ★</button>
+          </div>
+        </div>
+
+        <div>
+          <select id="fbCategory" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-teal-500 focus:bg-white focus:outline-none">
+            <option value="General Experience">General Experience</option>
+            <option value="Missing Tool">Request Missing SaaS Tool</option>
+            <option value="Pricing / Feature Accuracy">Pricing or Feature Correction</option>
+            <option value="Bug / UX">Bug or UI Suggestion</option>
+          </select>
+        </div>
+
+        <div>
+          <textarea id="fbMessage" rows="2" placeholder="Optional: Any tool missing or pricing look off?"
+                    class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-teal-500 focus:bg-white focus:outline-none"></textarea>
+        </div>
+
+        <div class="flex items-center space-x-2">
+          <button type="submit" id="fbSubmitBtn" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2 rounded-lg text-xs transition cursor-pointer">
+            Submit Feedback
+          </button>
+          <button type="button" onclick="dismissFeedback()" class="px-3 py-2 rounded-lg border border-slate-200 text-xs text-slate-600 hover:bg-slate-50 cursor-pointer">
+            No thanks
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- THANK YOU BANNER AFTER SUBMITTING -->
+    <div id="feedbackThanks" class="hidden w-full max-w-md bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl px-4 py-3 text-xs font-medium text-center">
+      Thank you! Your feedback has been recorded.
+    </div>
+
+    <!-- AUTH CARD CONTAINER -->
     <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-xl overflow-hidden">
       
       <!-- TABS -->
       <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50 text-center font-semibold text-xs">
-        <button id="tabLogin" type="button" onclick="switchTab('login')" class="py-3.5 border-b-2 border-teal-600 text-teal-800 bg-white transition">
+        <button id="tabLogin" type="button" onclick="switchTab('login')" class="py-3.5 border-b-2 border-teal-600 text-teal-800 bg-white transition cursor-pointer">
           Sign In
         </button>
-        <button id="tabSignup" type="button" onclick="switchTab('signup')" class="py-3.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">
+        <button id="tabSignup" type="button" onclick="switchTab('signup')" class="py-3.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition cursor-pointer">
           Create Account
         </button>
       </div>
@@ -46,32 +102,46 @@
         
         <!-- HEADING -->
         <div>
-          <h2 id="authHeading" class="text-base font-bold text-slate-900">Welcome to SmartSwap</h2>
-          <p id="authSubheading" class="text-slate-500 text-xs mt-0.5">Access enterprise SaaS optimization & parity scoring</p>
+          <h2 id="authHeading" class="text-base font-bold text-slate-900">Welcome back to SmartSwap</h2>
+          <p id="authSubheading" class="text-slate-500 text-xs mt-0.5">Sign in with your email and password</p>
         </div>
 
-        <!-- AUTH FORM -->
+        <!-- ALERT BANNER -->
+        <div id="alertBox" class="hidden rounded-lg p-3 text-xs border bg-rose-50 border-rose-200 text-rose-800"></div>
+
+        <!-- CREDENTIALS FORM -->
         <form id="authForm" onsubmit="handleAuth(event)" class="space-y-4">
           
           <div id="companyField" class="hidden">
-            <label class="block text-[11px] font-semibold text-slate-700 uppercase tracking-wide mb-1">Company / Organization</label>
+            <label class="block text-[11px] font-semibold text-slate-700 uppercase tracking-wide mb-1">Organization Name</label>
             <input type="text" id="companyInput" placeholder="Acme Engineering"
                    class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-teal-500 focus:bg-white focus:outline-none" />
           </div>
 
           <div>
             <label class="block text-[11px] font-semibold text-slate-700 uppercase tracking-wide mb-1">Work Email</label>
-            <input type="email" id="emailInput" required placeholder="lead@company.com" value="admin@smartswap.io"
+            <input type="email" id="emailInput" required placeholder="you@company.com"
                    class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-teal-500 focus:bg-white focus:outline-none" />
           </div>
 
           <div>
             <div class="flex justify-between items-center mb-1">
               <label class="text-[11px] font-semibold text-slate-700 uppercase tracking-wide">Password</label>
-              <a href="#" class="text-[10px] text-teal-600 hover:underline">Forgot?</a>
+              <span id="passwordHint" class="hidden text-[10px] text-slate-400">Min 8 characters</span>
             </div>
-            <input type="password" id="passwordInput" required placeholder="••••••••" value="demo12345"
+            <input type="password" id="passwordInput" required placeholder="••••••••"
                    class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-teal-500 focus:bg-white focus:outline-none" />
+          </div>
+
+          <!-- DATA CONSENT CHECKBOX (SIGNUP ONLY) -->
+          <div id="consentField" class="hidden pt-1">
+            <label class="flex items-start space-x-2.5 cursor-pointer select-none">
+              <input type="checkbox" id="consentCheckbox"
+                     class="mt-0.5 rounded border-slate-300 text-teal-600 focus:ring-teal-500 cursor-pointer" />
+              <span class="text-[11px] leading-relaxed text-slate-600">
+                By creating an account, you agree to SmartSwap storing your work email and organization name solely for account access and product updates. We do not sell your data.
+              </span>
+            </label>
           </div>
 
           <!-- PRIMARY ACTION BUTTON -->
@@ -91,36 +161,171 @@
   </footer>
 
   <script>
-    function switchTab(mode) {
-      const tabLogin = document.getElementById('tabLogin');
-      const tabSignup = document.getElementById('tabSignup');
-      const companyField = document.getElementById('companyField');
-      const authHeading = document.getElementById('authHeading');
-      const authSubheading = document.getElementById('authSubheading');
-      const submitBtn = document.getElementById('submitBtn');
+    let currentMode = "login";
+    let selectedRating = 5;
 
-      if (mode === 'signup') {
-        tabSignup.className = "py-3.5 border-b-2 border-teal-600 text-teal-800 bg-white transition";
-        tabLogin.className = "py-3.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition";
-        companyField.classList.remove('hidden');
-        authHeading.innerText = "Register Your Organization";
-        authSubheading.innerText = "Set up your stack baseline to evaluate cost swaps";
-        submitBtn.innerText = "Create Workspace Account";
+    // Show post-logout feedback card if ?feedback=1 is in URL
+    (function initFeedbackCard() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("feedback") === "1") {
+        document.getElementById("feedbackCard").classList.remove("hidden");
+        window.history.replaceState({}, document.title, "/");
+      }
+    })();
+
+    function setRating(val) {
+      selectedRating = val;
+      document.querySelectorAll(".rating-btn").forEach((btn) => {
+        const btnVal = Number(btn.getAttribute("data-val"));
+        if (btnVal === val) {
+          btn.className = "rating-btn py-1.5 rounded-lg border-2 border-teal-600 bg-teal-50 text-xs font-bold text-teal-800 cursor-pointer";
+        } else {
+          btn.className = "rating-btn py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:border-teal-500 cursor-pointer";
+        }
+      });
+    }
+
+    function dismissFeedback() {
+      document.getElementById("feedbackCard").classList.add("hidden");
+      sessionStorage.removeItem("smartswap_last_email");
+      sessionStorage.removeItem("smartswap_last_org");
+    }
+
+    async function submitSessionFeedback(event) {
+      event.preventDefault();
+      const btn = document.getElementById("fbSubmitBtn");
+      btn.disabled = true;
+      btn.innerText = "Sending...";
+
+      const email = sessionStorage.getItem("smartswap_last_email") || "anonymous";
+      const organization = sessionStorage.getItem("smartswap_last_org") || "Unknown";
+      const category = document.getElementById("fbCategory").value;
+      const message = document.getElementById("fbMessage").value.trim();
+
+      try {
+        await fetch("/feedback", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email,
+            organization,
+            rating: selectedRating,
+            category,
+            message,
+          }),
+        });
+        dismissFeedback();
+        document.getElementById("feedbackThanks").classList.remove("hidden");
+      } catch (e) {
+        dismissFeedback();
+      }
+    }
+
+    function showError(message) {
+      const box = document.getElementById("alertBox");
+      box.classList.remove("hidden");
+      box.innerText = message;
+    }
+
+    function clearError() {
+      document.getElementById("alertBox").classList.add("hidden");
+    }
+
+    function switchTab(mode) {
+      currentMode = mode;
+      clearError();
+
+      const tabLogin = document.getElementById("tabLogin");
+      const tabSignup = document.getElementById("tabSignup");
+      const companyField = document.getElementById("companyField");
+      const companyInput = document.getElementById("companyInput");
+      const consentField = document.getElementById("consentField");
+      const consentCheckbox = document.getElementById("consentCheckbox");
+      const passwordHint = document.getElementById("passwordHint");
+      const authHeading = document.getElementById("authHeading");
+      const authSubheading = document.getElementById("authSubheading");
+      const submitBtn = document.getElementById("submitBtn");
+
+      if (mode === "signup") {
+        tabSignup.className = "py-3.5 border-b-2 border-teal-600 text-teal-800 bg-white transition cursor-pointer";
+        tabLogin.className = "py-3.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition cursor-pointer";
+        companyField.classList.remove("hidden");
+        companyInput.required = true;
+        consentField.classList.remove("hidden");
+        consentCheckbox.required = true;
+        passwordHint.classList.remove("hidden");
+        authHeading.innerText = "Create Workspace Account";
+        authSubheading.innerText = "Register your organization to access the decision engine";
+        submitBtn.innerText = "Create Account & Enter Console";
       } else {
-        tabLogin.className = "py-3.5 border-b-2 border-teal-600 text-teal-800 bg-white transition";
-        tabSignup.className = "py-3.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition";
-        companyField.classList.add('hidden');
-        authHeading.innerText = "Welcome to SmartSwap";
-        authSubheading.innerText = "Access enterprise SaaS optimization & parity scoring";
+        tabLogin.className = "py-3.5 border-b-2 border-teal-600 text-teal-800 bg-white transition cursor-pointer";
+        tabSignup.className = "py-3.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition cursor-pointer";
+        companyField.classList.add("hidden");
+        companyInput.required = false;
+        consentField.classList.add("hidden");
+        consentCheckbox.required = false;
+        passwordHint.classList.add("hidden");
+        authHeading.innerText = "Welcome back to SmartSwap";
+        authSubheading.innerText = "Sign in with your email and password";
         submitBtn.innerText = "Sign In to Console";
       }
     }
 
-    function handleAuth(event) {
+    async function handleAuth(event) {
       event.preventDefault();
-      const org = document.getElementById('companyInput').value.trim() || "Fintech Stack Ops";
-      sessionStorage.setItem("smartswap_user_org", org);
-      window.location.href = "/dashboard";
+      clearError();
+
+      const email = document.getElementById("emailInput").value.trim();
+      const password = document.getElementById("passwordInput").value;
+      const organization = document.getElementById("companyInput").value.trim();
+      const consentChecked = document.getElementById("consentCheckbox").checked;
+      const submitBtn = document.getElementById("submitBtn");
+
+      if (currentMode === "signup" && !consentChecked) {
+        showError("Please check the consent box to create an account.");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      const originalText = submitBtn.innerText;
+      submitBtn.innerText = currentMode === "signup" ? "Creating Account..." : "Signing In...";
+
+      try {
+        const endpoint = currentMode === "signup" ? "/auth/signup" : "/auth/login";
+        const body = currentMode === "signup"
+          ? { email, organization, password }
+          : { email, password };
+
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          let errorMsg = "Authentication failed.";
+          if (typeof data.detail === "string") {
+            errorMsg = data.detail;
+          } else if (Array.isArray(data.detail) && data.detail.length > 0) {
+            errorMsg = data.detail
+              .map((err) => {
+                const field = err.loc ? err.loc[err.loc.length - 1] : "";
+                const cleanMsg = (err.msg || "Invalid input").replace(/^Value error,\s*/i, "");
+                return field ? `${field.charAt(0).toUpperCase() + field.slice(1)}: ${cleanMsg}` : cleanMsg;
+              })
+              .join(" • ");
+          }
+          throw new Error(errorMsg);
+        }
+
+        window.location.href = "/dashboard";
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerText = originalText;
+      }
     }
   </script>
 </body>

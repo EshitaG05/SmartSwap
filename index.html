@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SmartSwap | AlternativeTo-Style SaaS Recommender</title>
+  <title>SmartSwap | SaaS Recommender & Cost Optimization Engine</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,25 +37,25 @@
 </head>
 <body class="bg-[#f8fafc] text-slate-800 min-h-screen antialiased flex flex-col justify-between text-xs">
 
-  <!-- ================= TOP NAV BAR (AlternativeTo Style) ================= -->
+  <!-- ================= TOP NAV BAR ================= -->
   <header class="bg-[#0f172a] text-white border-b border-slate-800 sticky top-0 z-30">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
       <div class="flex items-center space-x-3">
-        <a href="/" class="flex items-center space-x-2">
+        <a href="/dashboard" class="flex items-center space-x-2">
           <div class="w-8 h-8 rounded-lg bg-sky-500 flex items-center justify-center font-bold text-white text-sm shadow-md">⇄</div>
           <span class="font-extrabold text-base tracking-tight text-white">smart<span class="text-sky-400">swap</span></span>
         </a>
-        <span class="hidden md:inline-block text-[11px] text-slate-400 border-l border-slate-700 pl-3">Crowdsourced & Vector-Ranked Software Alternatives</span>
+        <span class="hidden md:inline-block text-[11px] text-slate-400 border-l border-slate-700 pl-3" id="workspaceOrgBadge">Verified Workspace</span>
       </div>
 
       <div class="flex items-center space-x-3">
-        <button onclick="toggleExplainMode()" id="explainToggleBtn" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-mono text-[11px] transition">
+        <button type="button" onclick="toggleExplainMode()" id="explainToggleBtn" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-mono text-[11px] transition cursor-pointer">
           <span class="w-2 h-2 rounded-full bg-slate-500" id="explainDot"></span>
           <span>Engine Weights: <b id="explainStatus" class="font-bold text-slate-400">OFF</b></span>
         </button>
-        <a href="/" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs transition shadow-sm">
-          Portal
-        </a>
+        <button type="button" onclick="logout()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white border border-slate-700 font-semibold text-xs transition shadow-sm cursor-pointer">
+          Sign Out
+        </button>
       </div>
     </div>
   </header>
@@ -105,6 +105,7 @@
       <!-- Semantic Search Bar -->
       <div class="relative flex-grow max-w-md min-w-[220px]">
         <input id="naturalQuery" type="text" placeholder="Filter by intent (e.g. fast, lightweight, kanban)..." value="lightweight, fast modern issue tracker"
+               onkeydown="if(event.key === 'Enter') fetchRecommendations()"
                class="w-full bg-slate-50 border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:border-sky-500 focus:outline-none" />
         <span class="absolute left-2.5 top-2 text-slate-400">🔍</span>
       </div>
@@ -130,7 +131,7 @@
         </div>
 
         <!-- Apply Button -->
-        <button onclick="fetchRecommendations()" class="bg-sky-600 hover:bg-sky-500 text-white font-semibold px-4 py-1.5 rounded-lg text-xs transition shadow-xs">
+        <button type="button" onclick="fetchRecommendations()" class="bg-sky-600 hover:bg-sky-500 text-white font-semibold px-4 py-1.5 rounded-lg text-xs transition shadow-xs cursor-pointer">
           Filter
         </button>
       </div>
@@ -142,11 +143,11 @@
   <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 w-full flex-grow">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       
-      <!-- LEFT: MANDATORY CAPABILITY TAGS (AlternativeTo Filter Style - 3 cols) -->
+      <!-- LEFT: MANDATORY CAPABILITY TAGS (3 cols) -->
       <aside class="lg:col-span-3 bg-white rounded-xl border border-slate-200 p-4 shadow-xs space-y-3">
         <div class="flex items-center justify-between pb-2 border-b border-slate-100">
           <span class="font-bold text-[11px] uppercase tracking-wider text-slate-700">Must-Have Features</span>
-          <button onclick="clearMustHaves()" class="text-[10px] text-sky-600 hover:underline font-semibold">Clear</button>
+          <button type="button" onclick="clearMustHaves()" class="text-[10px] text-sky-600 hover:underline font-semibold cursor-pointer">Clear</button>
         </div>
 
         <div id="featuresList" class="space-y-1 max-h-[500px] overflow-y-auto pr-1">
@@ -154,7 +155,7 @@
         </div>
       </aside>
 
-      <!-- RIGHT: ALTERNATIVETO STYLE RECOMMENDATION FEED (9 cols) -->
+      <!-- RIGHT: RECOMMENDATION FEED (9 cols) -->
       <section class="lg:col-span-9 space-y-4">
         
         <div class="flex items-center justify-between px-1">
@@ -179,25 +180,28 @@
       <div class="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
         <div>
           <h3 id="diffTitle" class="font-bold text-sm text-slate-900">Feature Parity Matrix</h3>
-          <p class="text-[11px] text-slate-500">AlternativeTo spec-by-spec comparison</p>
+          <p class="text-[11px] text-slate-500">Side-by-side feature & capability parity breakdown</p>
         </div>
-        <button onclick="closeDiffModal()" class="w-7 h-7 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 flex items-center justify-center text-xs font-bold transition">&times;</button>
+        <button type="button" onclick="closeDiffModal()" class="w-7 h-7 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 flex items-center justify-center text-xs font-bold transition cursor-pointer">&times;</button>
       </div>
 
       <div class="p-5 overflow-y-auto flex-grow" id="diffContent"></div>
 
       <div class="p-3.5 bg-slate-50 border-t border-slate-200 flex justify-end">
-        <button onclick="closeDiffModal()" class="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs transition">Done</button>
+        <button type="button" onclick="closeDiffModal()" class="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs transition cursor-pointer">Done</button>
       </div>
     </div>
   </div>
 
-  <footer class="py-4 text-center text-slate-400 text-[11px] font-mono border-t border-slate-200 bg-white">
-    SmartSwap • AlternativeTo-Styled SaaS Recommender & Decision Engine
+  <!-- ================= FOOTER ================= -->
+  <footer class="py-4 px-6 text-center text-slate-400 text-[11px] border-t border-slate-200 bg-white space-y-1">
+    <p class="font-mono text-slate-500">SmartSwap SaaS Recommender & Decision Engine</p>
+    <p>Pricing reflects estimated baseline tiers for comparison only and is not a vendor quote. Open-source tools carry $0 license fees excluding hosting infrastructure. Not affiliated with listed vendors.</p>
   </footer>
 
   <script>
-    const API_URL = "http://127.0.0.1:8000";
+    // Relative path ensures API requests work on any deployed domain/port
+    const API_URL = window.location.protocol === "file:" ? "http://127.0.0.1:8000" : "";
     let activeRecommendations = [];
     let showEngineMath = false;
 
@@ -224,6 +228,7 @@
 
     function handleToolChange() {
       const selectedTool = document.getElementById("currentTool").value;
+      if (!selectedTool) return;
       document.getElementById("heroToolName").innerText = selectedTool;
       document.getElementById("heroToolLabel").innerText = selectedTool;
       document.getElementById("toolAvatar").innerText = selectedTool.charAt(0);
@@ -236,6 +241,10 @@
           fetch(`${API_URL}/tools`),
           fetch(`${API_URL}/features`)
         ]);
+
+        if (!toolsRes.ok || !featuresRes.ok) {
+          throw new Error("Failed to load initial catalog metadata.");
+        }
 
         const toolsData = await toolsRes.json();
         const featuresData = await featuresRes.json();
@@ -257,17 +266,22 @@
         handleToolChange();
       } catch (err) {
         console.error("Initialization error:", err);
+        document.getElementById("resultsContainer").innerHTML = `
+          <div class="bg-rose-50 border border-rose-200 rounded-xl p-5 text-rose-900">
+            <span class="font-bold block mb-1">Backend Connection Error</span>
+            <p class="text-xs text-rose-800">Unable to reach the SmartSwap API. Please verify the server is running.</p>
+          </div>
+        `;
       }
     }
 
     async function fetchRecommendations() {
       const resultsContainer = document.getElementById("resultsContainer");
-
       const checkedFeatures = Array.from(document.querySelectorAll(".feature-checkbox:checked")).map(cb => cb.value);
 
       const payload = {
         current_tool: document.getElementById("currentTool").value,
-        team_size: parseInt(document.getElementById("teamSize").value),
+        team_size: parseInt(document.getElementById("teamSize").value, 10),
         max_budget_monthly: parseFloat(document.getElementById("maxBudget").value),
         must_have_features: checkedFeatures,
         natural_query: document.getElementById("naturalQuery").value
@@ -282,6 +296,10 @@
 
         const data = await res.json();
 
+        if (!res.ok) {
+          throw new Error(data.detail || "Recommendation query failed");
+        }
+
         if (data.message) {
           resultsContainer.innerHTML = `
             <div class="bg-amber-50 border border-amber-200 rounded-xl p-5 text-amber-900">
@@ -290,6 +308,7 @@
             </div>
           `;
           activeRecommendations = [];
+          document.getElementById("resultCountLabel").innerText = "0 matching alternatives";
           return;
         }
 
@@ -304,6 +323,12 @@
 
       } catch (err) {
         console.error("Query failed:", err);
+        resultsContainer.innerHTML = `
+          <div class="bg-rose-50 border border-rose-200 rounded-xl p-5 text-rose-900">
+            <span class="font-bold block mb-1">Request Error</span>
+            <p class="text-xs text-rose-800">${err.message}</p>
+          </div>
+        `;
       }
     }
 
@@ -312,12 +337,12 @@
       const currentToolName = document.getElementById("heroToolName").innerText;
 
       resultsContainer.innerHTML = activeRecommendations.map((alt, idx) => `
-        <!-- ALTERNATIVETO STYLE RECOMMENDATION CARD -->
+        <!-- RECOMMENDATION CARD -->
         <div class="bg-white rounded-xl border border-slate-200 shadow-xs hover:shadow-md transition overflow-hidden">
           
           <div class="p-5 flex items-start gap-4">
             
-            <!-- LEFT VOTE / FIT COUNTER (AlternativeTo Style) -->
+            <!-- LEFT FIT SCORE BADGE -->
             <div class="shrink-0 flex flex-col items-center justify-center w-14 bg-slate-50 border border-slate-200 rounded-xl py-2 px-1 text-center">
               <span class="text-[9px] font-bold text-slate-400 uppercase tracking-tighter">MATCH</span>
               <span class="font-black text-sm text-sky-600">${alt.match_score}%</span>
@@ -338,7 +363,7 @@
                 </div>
 
                 <!-- RIGHT CTA BUTTON -->
-                <button onclick="openDiffModal(${idx})" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:border-sky-500 bg-slate-50 hover:bg-sky-50 text-slate-700 hover:text-sky-800 font-semibold text-xs transition shadow-2xs">
+                <button type="button" onclick="openDiffModal(${idx})" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:border-sky-500 bg-slate-50 hover:bg-sky-50 text-slate-700 hover:text-sky-800 font-semibold text-xs transition shadow-2xs cursor-pointer">
                   Compare vs ${currentToolName} &rarr;
                 </button>
               </div>
@@ -356,7 +381,7 @@
                 </div>
               </div>
 
-              <!-- TAGS / FEATURES (AlternativeTo Pill Style) -->
+              <!-- FEATURE TAGS -->
               <div class="pt-2 flex flex-wrap items-center gap-1.5">
                 <span class="text-[10px] font-bold text-slate-400 uppercase mr-1">Retained:</span>
                 ${alt.features_retained.slice(0, 6).map(f => `
@@ -446,7 +471,40 @@
       document.getElementById("diffModal").classList.add("hidden");
     }
 
-    window.addEventListener("DOMContentLoaded", initializeUI);
+    async function loadUserSession() {
+      try {
+        const res = await fetch(`${API_URL}/auth/me`);
+        if (res.status === 401) {
+          window.location.href = "/";
+          return;
+        }
+        if (res.ok) {
+          const user = await res.json();
+          document.getElementById("workspaceOrgBadge").innerText = `${user.organization} • ${user.email}`;
+        }
+      } catch (e) {
+        console.error("Failed to load user session:", e);
+      }
+    }
+
+    async function logout() {
+      try {
+        const meRes = await fetch(`${API_URL}/auth/me`);
+        if (meRes.ok) {
+          const me = await meRes.json();
+          sessionStorage.setItem("smartswap_last_email", me.email || "");
+          sessionStorage.setItem("smartswap_last_org", me.organization || "");
+        }
+      } catch (e) {}
+
+      await fetch(`${API_URL}/auth/logout`, { method: "POST" });
+      window.location.href = "/?feedback=1";
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadUserSession();
+      initializeUI();
+    });
   </script>
 </body>
 </html>
